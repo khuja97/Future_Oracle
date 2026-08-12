@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/Users/merabi/.config/herd-lite/bin/php",
+            "args": [
+                "/Users/merabi/Desktop/Projects/Future_Oracle/Future_Oracle/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
