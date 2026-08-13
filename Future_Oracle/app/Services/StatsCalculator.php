@@ -5,6 +5,33 @@ namespace App\Services;
 class StatsCalculator
 {
     /**
+     * Fallback (Упрощенный режим): Вычисляет базовую статистику, если Box Score недоступен.
+     */
+    public function calculateFromBasicScore(float $homeAvgScored, float $homeAvgAllowed, float $awayAvgScored, float $awayAvgAllowed): array
+    {
+        $fallbackPace = 100.0; // Средний темп лиги
+        
+        return [
+            'home' => [
+                'points_scored' => $homeAvgScored,
+                'points_allowed' => $homeAvgAllowed,
+                'possessions' => $fallbackPace,
+                'ortg' => $homeAvgScored, 
+                'drtg' => $homeAvgAllowed,
+                'pace' => $fallbackPace,
+            ],
+            'away' => [
+                'points_scored' => $awayAvgScored,
+                'points_allowed' => $awayAvgAllowed,
+                'possessions' => $fallbackPace,
+                'ortg' => $awayAvgScored,
+                'drtg' => $awayAvgAllowed,
+                'pace' => $fallbackPace,
+            ],
+        ];
+    }
+
+    /**
      * Вычисляет продвинутую статистику (ORtg, DRtg, Pace) на основе сырых данных (Box Score).
      *
      * @param array $playerStats Массив статистики игроков из BallDontLie API (/stats)

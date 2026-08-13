@@ -39,6 +39,61 @@ class BallDontLieService
         return $response->json('data');
     }
 
+    public function fetchUpcomingGames(string $startDate)
+    {
+        $allGames = [];
+        $cursor = null;
+        
+        do {
+            $params = [
+                'start_date' => $startDate,
+                'per_page' => 100
+            ];
+            
+            if ($cursor) {
+                $params['cursor'] = $cursor;
+            }
+            
+            $response = Http::withHeader('Authorization', $this->apiKey)
+                ->get("{$this->baseUrl}/games", $params);
+            
+            $json = $response->json();
+            
+            $this->logRawData('/games_upcoming', $params, $json);
+            
+            if (isset($json['data']) && is_array($json['data'])) {
+                $allGames = array_merge($allGames, $json['data']);
+            }
+            
+            $cursor = $json['meta']['next_cursor'] ?? null;
+            
+            // Немного ждем, чтобы не превысить лимит (30 req / min)
+            if ($cursor) {
+                usleep(500000); // 0.5s
+            }
+            
+        } while ($cursor);
+        
+        return $allGames;
+    }
+
+    /**
+     * Получить матчи за целый сезон. API возвращает пагинацию.
+     */
+    public function fetchGamesBySeason(int $season, int $page = 1)
+    {
+        $response = Http::withHeader('Authorization', $this->apiKey)
+            ->get("{$this->baseUrl}/games", [
+                'seasons[]' => $season,
+                'per_page' => 100,
+                'cursor' => $page // В V1 используется cursor, либо просто page (если cursor-based pagination)
+            ]);
+
+        $this->logRawData('/games_historical', ['seasons[]' => $season, 'cursor' => $page], $response->json());
+        
+        return $response->json();
+    }
+
     /**
      * Получить статистику всех игроков за конкретный матч (Box Score)
      */
@@ -46,11 +101,11 @@ class BallDontLieService
     {
         $response = Http::withHeader('Authorization', $this->apiKey)
             ->get("{$this->baseUrl}/stats", [
-                'game_ids[]' => $gameId,
+                'game_ids' => [$gameId],
                 'per_page' => 100 // Чтобы поместились все игроки обеих команд
             ]);
 
-        $this->logRawData('/stats', ['game_ids[]' => $gameId], $response->json());
+        $this->logRawData('/stats', ['game_ids' => [$gameId]], $response->json());
         
         return $response->json('data');
     }

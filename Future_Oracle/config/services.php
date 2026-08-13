@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'balldontlie' => [
+        'base_url' => env('BALLDONTLIE_BASE_URL', 'https://api.balldontlie.io/v1'),
+        'key' => env('BALLDONTLIE_API_KEY'),
+    ],
+
+    'oddsapi' => [
+        'base_url' => env('ODDSAPI_BASE_URL', 'https://api.the-odds-api.com/v4'),
+        'key' => env('ODDS_API_KEY'),
+    ],
+
 ];

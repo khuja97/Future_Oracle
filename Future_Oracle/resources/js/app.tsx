@@ -1,10 +1,41 @@
-import { createInertiaApp } from '@inertiajs/react';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthProvider } from './contexts/AuthContext';
+import DashboardPage from './pages/DashboardPage';
+import LoginPage from './pages/LoginPage';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// Настройка Axios по умолчанию для работы Sanctum
+import axios from 'axios';
+axios.defaults.withCredentials = true;
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
-    progress: {
-        color: '#4B5563',
-    },
+const queryClient = new QueryClient({
+    defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
+
+function App() {
+    return (
+        <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+                <BrowserRouter>
+                    <div className="min-h-screen">
+                        <main className="container mx-auto px-4 py-8">
+                            <Routes>
+                                <Route path="/" element={<DashboardPage />} />
+                                <Route path="/login" element={<LoginPage />} />
+                            </Routes>
+                        </main>
+                    </div>
+                </BrowserRouter>
+            </AuthProvider>
+        </QueryClientProvider>
+    );
+}
+
+const container = document.getElementById('root');
+if (container) {
+    const root = createRoot(container);
+    root.render(<App />);
+}

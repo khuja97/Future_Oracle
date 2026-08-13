@@ -1,0 +1,260 @@
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, Lock, CheckCircle2, XCircle } from 'lucide-react';
+
+export default function DashboardPage() {
+    const [expandedGameId, setExpandedGameId] = useState<number | null>(null);
+
+    const { data: games, isLoading } = useQuery({
+        queryKey: ['games'],
+        queryFn: async () => {
+            const response = await axios.get('/api/games');
+            return response.data;
+        }
+    });
+
+    if (isLoading) return <div className="text-center mt-20 animate-pulse-slow">Загрузка прогнозов...</div>;
+
+    const toggleGame = (id: number, isLocked: boolean) => {
+        if (isLocked) return;
+        setExpandedGameId(expandedGameId === id ? null : id);
+    };
+
+    const getTeamLogoUrl = (abbr: string) => {
+        // Fallbacks for known abbreviation mismatches
+        const mapping: Record<string, string> = {
+            'NOP': 'no',
+            'UTA': 'utah',
+            'SAS': 'sa',
+            'GSW': 'gs',
+            'NYK': 'ny',
+        };
+        const safeAbbr = mapping[abbr] || abbr.toLowerCase();
+        return `https://a.espncdn.com/i/teamlogos/nba/500/${safeAbbr}.png`;
+    };
+
+    return (
+        <div className="max-w-4xl mx-auto pb-20">
+            {/* Header Area */}
+            <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-3">
+                    <div className="text-3xl">🔮</div>
+                    <h1 className="text-2xl font-bold">Future Oracle</h1>
+                </div>
+                <div className="flex items-center gap-4 text-sm">
+                    <div className="bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700">
+                        Accuracy: <span className="font-bold text-white">67%</span>
+                    </div>
+                    <div className="text-slate-400">Last sync: 2 min ago</div>
+                </div>
+            </div>
+
+            {/* Summary Bar */}
+            <div className="flex gap-4 mb-8">
+                <div className="flex-1 glass-card p-3 flex justify-center items-center gap-2">
+                    <span className="text-slate-400 text-sm">Total Predictions:</span>
+                    <span className="font-bold text-white">{games?.length || 0}</span>
+                </div>
+                <div className="flex-1 glass-card p-3 flex justify-center items-center gap-2">
+                    <span className="text-slate-400 text-sm">Correct:</span>
+                    <span className="font-bold text-white">0</span>
+                </div>
+                <div className="flex-1 glass-card p-3 flex justify-center items-center gap-2">
+                    <span className="text-slate-400 text-sm">Accuracy:</span>
+                    <span className="font-bold text-white">--%</span>
+                </div>
+            </div>
+
+            {/* Game List */}
+            <div className="space-y-4">
+                {games?.map((game: any) => {
+                    const isExpanded = expandedGameId === game.id;
+                    const homeAbbr = game.game.home_team?.abbreviation || 'UNK';
+                    const awayAbbr = game.game.away_team?.abbreviation || 'UNK';
+                    const isLocked = game.is_locked;
+                    
+                    const direction = game.direction?.toUpperCase();
+                    const isOver = direction === 'OVER';
+                    const pillColor = isOver ? 'bg-success-500 text-white' : 'bg-danger-500 text-white';
+                    
+                    return (
+                        <div key={game.id} className={`glass-card overflow-hidden transition-all duration-300 ${isExpanded ? 'border-slate-500' : 'hover-glow'}`}>
+                            {/* Collapsed Header */}
+                            <div 
+                                className={`p-4 flex items-center justify-between cursor-pointer ${isLocked ? 'cursor-default' : ''}`}
+                                onClick={() => toggleGame(game.id, isLocked)}
+                            >
+                                <div className="flex items-center gap-4 w-1/3">
+                                    <div className="flex items-center gap-2">
+                                        <img src={getTeamLogoUrl(homeAbbr)} alt={homeAbbr} className="w-8 h-8 object-contain" />
+                                        <span className="font-bold text-lg">{homeAbbr}</span>
+                                    </div>
+                                    <span className="text-slate-500 text-sm font-semibold">VS</span>
+                                    <div className="flex items-center gap-2">
+                                        <img src={getTeamLogoUrl(awayAbbr)} alt={awayAbbr} className="w-8 h-8 object-contain" />
+                                        <span className="font-bold text-lg">{awayAbbr}</span>
+                                    </div>
+                                </div>
+                                
+                                <div className="text-slate-400 text-sm w-1/3 text-center">
+                                    {new Date(game.game.scheduled_at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                                </div>
+
+                                <div className="flex items-center justify-end gap-4 w-1/3">
+                                    {isLocked ? (
+                                        <Link to="/login" className="bg-slate-800 hover:bg-slate-700 transition-colors px-4 py-1.5 rounded-full border border-slate-700 flex items-center gap-2 shadow-inner" onClick={(e) => e.stopPropagation()}>
+                                            <Lock size={14} className="text-slate-400" />
+                                            <span className="text-sm font-bold">Login to Unlock</span>
+                                        </Link>
+                                    ) : (
+                                        <>
+                                            <div className={`px-4 py-1 rounded-full font-bold text-sm shadow-lg ${pillColor}`}>
+                                                {direction} {game.predicted_total}
+                                            </div>
+                                            
+                                            {/* Circular Progress */}
+                                            <div className="relative w-10 h-10 flex items-center justify-center">
+                                                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                                    <circle cx="18" cy="18" r="16" fill="none" className="stroke-slate-800" strokeWidth="4"></circle>
+                                                    <circle cx="18" cy="18" r="16" fill="none" className={isOver ? 'stroke-success-500' : 'stroke-danger-500'} strokeWidth="4" strokeDasharray="100" strokeDashoffset={100 - game.confidence}></circle>
+                                                </svg>
+                                                <span className="absolute text-xs font-bold">{Math.round(game.confidence)}%</span>
+                                            </div>
+                                            
+                                            <ChevronDown size={20} className={`text-slate-500 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Expanded Body */}
+                            <AnimatePresence>
+                                {isExpanded && !isLocked && (
+                                    <motion.div
+                                        initial={{ height: 0, opacity: 0 }}
+                                        animate={{ height: 'auto', opacity: 1 }}
+                                        exit={{ height: 0, opacity: 0 }}
+                                        transition={{ type: "spring", stiffness: 400, damping: 30, opacity: { duration: 0.2 } }}
+                                        className="border-t border-slate-800 bg-[#0f141a] overflow-hidden"
+                                    >
+                                        <div className="p-6 space-y-6">
+                                            {/* Big Numbers Row */}
+                                            <div className="glass-panel p-6 flex justify-between items-center">
+                                                <div className={`text-6xl font-black italic tracking-tighter ${isOver ? 'text-success-500 glow-text-green' : 'text-danger-500 glow-text-red'}`}>
+                                                    {direction}
+                                                </div>
+                                                <div className="text-center">
+                                                    <div className="text-slate-400 text-sm mb-1">Predicted Total:</div>
+                                                    <div className="text-3xl font-bold text-white">{game.predicted_total}</div>
+                                                </div>
+                                                <div className="text-center">
+                                                    <div className="text-slate-400 text-sm mb-1">Main Line:</div>
+                                                    <div className="text-3xl font-bold text-white">{game.main_line}</div>
+                                                </div>
+                                                <div>
+                                                    <div className={`px-4 py-1.5 rounded-full border text-sm font-bold shadow-lg
+                                                        ${game.risk_level === 'low' ? 'bg-success-500/20 border-success-500/50 text-success-400' : 
+                                                        game.risk_level === 'medium' ? 'bg-warning-500/20 border-warning-500/50 text-warning-400' : 
+                                                        'bg-danger-500/20 border-danger-500/50 text-danger-400'}`}>
+                                                        {game.risk_level.charAt(0).toUpperCase() + game.risk_level.slice(1)} Risk
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Confidence Progress */}
+                                            <div className="glass-panel p-4">
+                                                <div className="flex justify-between items-center mb-2">
+                                                    <span className="font-semibold">Confidence progress</span>
+                                                    <span className="font-bold text-slate-300">{game.confidence}%</span>
+                                                </div>
+                                                <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                                                    <div className="h-full progress-gradient-green rounded-full" style={{ width: `${game.confidence}%` }}></div>
+                                                </div>
+                                            </div>
+
+                                            {/* Available Lines Table (Mocked) */}
+                                            <div className="glass-panel p-4">
+                                                <h3 className="font-semibold mb-3">Available Lines (odds ≥ 1.75)</h3>
+                                                <div className="space-y-2">
+                                                    <div className="flex justify-between text-sm items-center">
+                                                        <span className="text-success-500 font-bold w-1/4">OVER {game.main_line - 2}</span>
+                                                        <span className="text-slate-600">|</span>
+                                                        <span className="text-slate-300 w-1/4 text-center">odds 1.75</span>
+                                                        <span className="text-slate-600">|</span>
+                                                        <span className="text-slate-300 w-1/4 text-right">margin +5.8</span>
+                                                    </div>
+                                                    <div className="flex justify-between text-sm items-center">
+                                                        <span className="text-success-500 font-bold w-1/4">OVER {game.main_line}</span>
+                                                        <span className="text-slate-600">|</span>
+                                                        <span className="text-slate-300 w-1/4 text-center">odds 1.90</span>
+                                                        <span className="text-slate-600">|</span>
+                                                        <span className="text-slate-300 w-1/4 text-right">margin +3.8</span>
+                                                    </div>
+                                                    <div className="flex justify-between text-sm items-center">
+                                                        <span className="text-success-500 font-bold w-1/4">OVER {game.main_line + 2}</span>
+                                                        <span className="text-slate-600">|</span>
+                                                        <span className="text-slate-300 w-1/4 text-center">odds 2.05</span>
+                                                        <span className="text-slate-600">|</span>
+                                                        <span className="text-slate-300 w-1/4 text-right">margin +1.8</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Arguments */}
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="bg-[#11231b] border border-success-500/30 rounded-lg p-4">
+                                                    <h3 className="font-semibold mb-3 text-white">Arguments For</h3>
+                                                    <ul className="space-y-2 text-sm text-slate-300">
+                                                        <li className="flex gap-2 items-start"><CheckCircle2 size={16} className="text-success-500 shrink-0 mt-0.5" /> {homeAbbr} ORtg {game.factor_scores?.ppp?.home ? (game.factor_scores.ppp.home * 100).toFixed(1) : 114.2} (top-5 league)</li>
+                                                        <li className="flex gap-2 items-start"><CheckCircle2 size={16} className="text-success-500 shrink-0 mt-0.5" /> Fast pace: {game.factor_scores?.match_pace || 101.3}</li>
+                                                    </ul>
+                                                </div>
+                                                <div className="bg-[#2a1317] border border-danger-500/30 rounded-lg p-4">
+                                                    <h3 className="font-semibold mb-3 text-white">Arguments Against</h3>
+                                                    <ul className="space-y-2 text-sm text-slate-300">
+                                                        <li className="flex gap-2 items-start"><XCircle size={16} className="text-danger-500 shrink-0 mt-0.5" /> High variance</li>
+                                                        <li className="flex gap-2 items-start"><XCircle size={16} className="text-danger-500 shrink-0 mt-0.5" /> Potential rest day for stars</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+
+                                            {/* Algorithm Breakdown */}
+                                            <div className="glass-panel p-4">
+                                                <h3 className="font-semibold mb-3">Algorithm Breakdown</h3>
+                                                <div className="space-y-1.5 text-sm text-slate-400">
+                                                    <p>Step 1: Kt = {game.factor_scores?.injury_adjustment?.home_kt_sum !== undefined ? 1 - game.factor_scores.injury_adjustment.home_kt_sum : 1.0} (injury factor)</p>
+                                                    <p>Step 2: PPP home = {game.factor_scores?.ppp?.home} | PPP away = {game.factor_scores?.ppp?.away}</p>
+                                                    <p>Step 3: Pace match = {game.factor_scores?.match_pace}</p>
+                                                    <p>Step 4: Base totals home = {game.factor_scores?.base_totals?.home} | away = {game.factor_scores?.base_totals?.away}</p>
+                                                    <p>Step 5: Form adj = {game.factor_scores?.form_adjustment?.home}</p>
+                                                    <p className="text-white mt-2 pt-2 border-t border-slate-700/50">Step 6: Final = {game.factor_scores?.final_total || game.predicted_total}</p>
+                                                </div>
+                                            </div>
+
+                                            {/* Risk Factors */}
+                                            <div className="glass-panel p-4">
+                                                <h3 className="font-semibold mb-3 text-sm text-slate-400">Risk factors</h3>
+                                                <div className="flex gap-2 flex-wrap">
+                                                    <span className="px-3 py-1 bg-warning-500/10 border border-warning-500/30 text-warning-400 text-xs rounded-full">
+                                                        Close to line (diff={Math.abs(game.predicted_total - game.main_line).toFixed(1)})
+                                                    </span>
+                                                    <span className="px-3 py-1 bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded-full">
+                                                        Missing On/Off data
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}

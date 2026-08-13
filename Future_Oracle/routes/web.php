@@ -2,4 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+// Catch-all route for the React SPA
+Route::get('/{any}', function () {
+    return view('app');
+})->where('any', '.*');

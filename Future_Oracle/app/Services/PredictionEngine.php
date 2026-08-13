@@ -68,10 +68,11 @@ class PredictionEngine
 
         // Оценка Риска (Risk Score 0-100)
         $riskData = $this->calculateRiskScore(
-            $diff, 
-            $homeAdjusted['kt_sum'] + $awayAdjusted['kt_sum'], 
-            min($homeStat->games_played, $awayStat->games_played), 
-            $avgStdDev
+            $homeStat,
+            $awayStat,
+            $diff,
+            $homeAdjusted['kt_sum'],
+            $awayAdjusted['kt_sum']
         );
 
         return [
@@ -130,39 +131,60 @@ class PredictionEngine
     /**
      * Оценка риска (от 0 до 100).
      */
-    protected function calculateRiskScore(float $diff, float $ktSum, int $gamesPlayed, float $stdDev): array
-    {
+    private function calculateRiskScore(
+        TeamStat $homeStat,
+        TeamStat $awayStat,
+        float $margin,
+        float $homeKt,
+        float $awayKt
+    ): array {
         $score = 0;
         $reasons = [];
 
-        if ($diff < 3) {
-            $score += 30;
-            $reasons[] = 'Прогноз слишком близок к букмекерской линии (diff < 3)';
-        }
-        if ($ktSum > 1.0) {
-            $score += 25;
-            $reasons[] = 'Много травм у ключевых игроков (ΣK_t > 1.0)';
-        }
-        if ($gamesPlayed < 15) {
-            $score += 20;
-            $reasons[] = 'Малая выборка матчей в сезоне (played < 15)';
-        }
-        if ($stdDev > 15) {
+        // 1. Упрощенный режим (Graceful Degradation fallback)
+        if ($homeStat->pace == 100.0 && $awayStat->pace == 100.0 && $homeKt == 0 && $awayKt == 0) {
             $score += 15;
-            $reasons[] = 'Очень высокая нестабильность команд (StdDev > 15)';
+            $reasons[] = 'Simplified Mode (Missing advanced stats)';
         }
 
-        // Определение итогового уровня риска
+        // 2. Близость к линии (чем ближе наш прогноз к линии БК, тем опаснее ставить)
+        if ($margin < 2.0) {
+            $score += 30; // Очень рискованно, разница минимальна
+            $reasons[] = 'Margin < 2.0 (Too close to the line)';
+        } elseif ($margin < 4.0) {
+            $score += 15;
+            $reasons[] = 'Margin < 4.0 (Moderate value)';
+        }
+
+        // 3. Травмы
+        if ($homeKt > 2.0 || $awayKt > 2.0) {
+            $score += 25;
+            $reasons[] = 'High injury impact (Key players missing)';
+        } elseif ($homeKt > 0 || $awayKt > 0) {
+            $score += 10;
+            $reasons[] = 'Minor injury impact';
+        }
+
+        // 4. Дисперсия (стабильность команд)
+        if ($homeStat->stddev_total > 15 || $awayStat->stddev_total > 15) {
+            $score += 20;
+            $reasons[] = 'High variance (Teams are unpredictable)';
+        }
+
+        // 5. Усталость (B2B - Back-to-Back)
+        // В реальном приложении мы бы проверяли расписание. Допустим, мы передаем это снаружи.
+        // Пока оставим задел на будущее.
+
+        // Градация уровня риска
+        $level = 'low';
         if ($score >= 46) {
             $level = 'high';
-        } elseif ($score >= 21 && $score <= 45) {
+        } elseif ($score >= 21) {
             $level = 'medium';
-        } else { // от 0 до 20
-            $level = 'low';
         }
 
         return [
-            'score' => $score,
+            'score' => min(100, $score), // Максимум 100
             'level' => $level,
             'reasons' => $reasons,
         ];
