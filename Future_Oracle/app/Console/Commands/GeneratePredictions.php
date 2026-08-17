@@ -30,32 +30,14 @@ class GeneratePredictions extends Command
         foreach ($upcomingGames as $game) {
             $this->info("Predicting: {$game->homeTeam->abbreviation} vs {$game->awayTeam->abbreviation} ({$game->scheduled_at})");
             
-            // In a full production environment, we would fetch fresh TeamStats here.
-            // For now, we will mock the TeamStat based on standard league averages 
-            // since we do not have full historical BoxScores in the local database yet.
-            $homeStat = new TeamStat([
-                'team_id' => $game->home_team_id,
-                'season' => date('Y'),
-                'games_played' => 40,
-                'pace' => 100.5,
-                'ortg' => 115.0,
-                'drtg' => 114.0,
-                'avg_total' => 225.0,
-                'last5_avg_total' => 226.0,
-                'stddev_total' => 10.5,
-            ]);
+            // Fetch fresh TeamStats from the database
+            $homeStat = TeamStat::where('team_id', $game->home_team_id)->latest()->first();
+            $awayStat = TeamStat::where('team_id', $game->away_team_id)->latest()->first();
 
-            $awayStat = new TeamStat([
-                'team_id' => $game->away_team_id,
-                'season' => date('Y'),
-                'games_played' => 40,
-                'pace' => 99.0,
-                'ortg' => 112.0,
-                'drtg' => 110.0,
-                'avg_total' => 220.0,
-                'last5_avg_total' => 222.0,
-                'stddev_total' => 9.5,
-            ]);
+            if (!$homeStat || !$awayStat) {
+                $this->warn("No stats for {$game->homeTeam->abbreviation} or {$game->awayTeam->abbreviation}. Run php artisan sync:nbastats first!");
+                continue;
+            }
             
             // Получаем основную линию от букмекера. Временно заглушка 225.5
             $mainLine = 225.5; 
