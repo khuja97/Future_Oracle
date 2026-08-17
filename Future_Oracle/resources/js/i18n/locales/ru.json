@@ -1,0 +1,58 @@
+{
+  "header": {
+    "title": "Future Oracle",
+    "accuracy": "Точность",
+    "lastSync": "Обновлено"
+  },
+  "stats": {
+    "total": "Всего прогнозов",
+    "correct": "Правильных",
+    "accuracy": "Точность"
+  },
+  "prediction": {
+    "over": "БОЛЬШЕ",
+    "under": "МЕНЬШЕ",
+    "predictedTotal": "Прогноз тотала",
+    "mainLine": "Основная линия",
+    "confidence": "Уверенность",
+    "availableLines": "Доступные линии (кф ≥ 1.75)",
+    "odds": "Коэфф.",
+    "margin": "Запас",
+    "argumentsFor": "Аргументы ЗА",
+    "argumentsAgainst": "Аргументы ПРОТИВ",
+    "algorithmBreakdown": "Разбор алгоритма",
+    "step": "Шаг"
+  },
+  "risk": {
+    "title": "Факторы риска",
+    "low": "Низкий",
+    "medium": "Средний",
+    "high": "Высокий",
+    "closeLine": "Близко к линии",
+    "injuryCorrection": "Большая коррекция на травмы",
+    "smallSample": "Малая выборка",
+    "highVariance": "Высокая дисперсия",
+    "missingOnOff": "Нет On/Off данных"
+  },
+  "sources": {
+    "title": "Источники данных",
+    "updated": "обновлено",
+    "gamesCount": "Матчей в выборке"
+  },
+  "auth": {
+    "login": "Войти",
+    "register": "Регистрация",
+    "logout": "Выйти",
+    "email": "Email",
+    "password": "Пароль",
+    "name": "Имя",
+    "googleButton": "Войти через Google",
+    "paywallTitle": "Войдите, чтобы увидеть все прогнозы",
+    "or": "или",
+    "loginToUnlock": "Авторизуйтесь"
+  },
+  "common": {
+    "loading": "Загрузка прогнозов...",
+    "minAgo": "мин. назад"
+  }
+}

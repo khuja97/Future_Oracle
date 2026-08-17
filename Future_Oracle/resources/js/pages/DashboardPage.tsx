@@ -3,10 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Lock, CheckCircle2, XCircle } from 'lucide-react';
-
+import { ChevronDown, Lock, CheckCircle2, XCircle, Globe } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 export default function DashboardPage() {
+    const { t, i18n } = useTranslation();
     const [expandedGameId, setExpandedGameId] = useState<number | null>(null);
+
+    const toggleLanguage = () => {
+        i18n.changeLanguage(i18n.language.startsWith('ru') ? 'en' : 'ru');
+    };
 
     const { data: games, isLoading } = useQuery({
         queryKey: ['games'],
@@ -16,7 +21,7 @@ export default function DashboardPage() {
         }
     });
 
-    if (isLoading) return <div className="text-center mt-20 animate-pulse-slow">Загрузка прогнозов...</div>;
+    if (isLoading) return <div className="text-center mt-20 animate-pulse-slow">{t('common.loading')}</div>;
 
     const toggleGame = (id: number, isLocked: boolean) => {
         if (isLocked) return;
@@ -42,28 +47,32 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-3">
                     <div className="text-3xl">🔮</div>
-                    <h1 className="text-2xl font-bold">Future Oracle</h1>
+                    <h1 className="text-2xl font-bold">{t('header.title')}</h1>
                 </div>
                 <div className="flex items-center gap-4 text-sm">
-                    <div className="bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700">
-                        Accuracy: <span className="font-bold text-white">67%</span>
+                    <button onClick={toggleLanguage} className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-full border border-slate-700 transition-colors cursor-pointer">
+                        <Globe size={14} className="text-slate-400" />
+                        <span className="font-bold text-white uppercase">{i18n.language?.substring(0, 2) || 'EN'}</span>
+                    </button>
+                    <div className="bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700 hidden sm:block">
+                        {t('header.accuracy')}: <span className="font-bold text-white">67%</span>
                     </div>
-                    <div className="text-slate-400">Last sync: 2 min ago</div>
+                    <div className="text-slate-400 hidden sm:block">{t('header.lastSync')}: 2 {t('common.minAgo')}</div>
                 </div>
             </div>
 
             {/* Summary Bar */}
             <div className="flex gap-4 mb-8">
                 <div className="flex-1 glass-card p-3 flex justify-center items-center gap-2">
-                    <span className="text-slate-400 text-sm">Total Predictions:</span>
+                    <span className="text-slate-400 text-sm">{t('stats.total')}:</span>
                     <span className="font-bold text-white">{games?.length || 0}</span>
                 </div>
                 <div className="flex-1 glass-card p-3 flex justify-center items-center gap-2">
-                    <span className="text-slate-400 text-sm">Correct:</span>
+                    <span className="text-slate-400 text-sm">{t('stats.correct')}:</span>
                     <span className="font-bold text-white">0</span>
                 </div>
                 <div className="flex-1 glass-card p-3 flex justify-center items-center gap-2">
-                    <span className="text-slate-400 text-sm">Accuracy:</span>
+                    <span className="text-slate-400 text-sm">{t('stats.accuracy')}:</span>
                     <span className="font-bold text-white">--%</span>
                 </div>
             </div>
@@ -107,12 +116,12 @@ export default function DashboardPage() {
                                     {isLocked ? (
                                         <Link to="/login" className="bg-slate-800 hover:bg-slate-700 transition-colors px-4 py-1.5 rounded-full border border-slate-700 flex items-center gap-2 shadow-inner" onClick={(e) => e.stopPropagation()}>
                                             <Lock size={14} className="text-slate-400" />
-                                            <span className="text-sm font-bold">Login to Unlock</span>
+                                            <span className="text-sm font-bold">{t('auth.loginToUnlock')}</span>
                                         </Link>
                                     ) : (
                                         <>
                                             <div className={`px-4 py-1 rounded-full font-bold text-sm shadow-lg ${pillColor}`}>
-                                                {direction} {game.predicted_total}
+                                                {direction === 'OVER' ? t('prediction.over') : t('prediction.under')} {game.predicted_total}
                                             </div>
                                             
                                             {/* Circular Progress */}
@@ -144,14 +153,14 @@ export default function DashboardPage() {
                                             {/* Big Numbers Row */}
                                             <div className="glass-panel p-6 flex justify-between items-center">
                                                 <div className={`text-6xl font-black italic tracking-tighter ${isOver ? 'text-success-500 glow-text-green' : 'text-danger-500 glow-text-red'}`}>
-                                                    {direction}
+                                                    {direction === 'OVER' ? t('prediction.over') : t('prediction.under')}
                                                 </div>
                                                 <div className="text-center">
-                                                    <div className="text-slate-400 text-sm mb-1">Predicted Total:</div>
+                                                    <div className="text-slate-400 text-sm mb-1">{t('prediction.predictedTotal')}:</div>
                                                     <div className="text-3xl font-bold text-white">{game.predicted_total}</div>
                                                 </div>
                                                 <div className="text-center">
-                                                    <div className="text-slate-400 text-sm mb-1">Main Line:</div>
+                                                    <div className="text-slate-400 text-sm mb-1">{t('prediction.mainLine')}:</div>
                                                     <div className="text-3xl font-bold text-white">{game.main_line}</div>
                                                 </div>
                                                 <div>
@@ -167,7 +176,7 @@ export default function DashboardPage() {
                                             {/* Confidence Progress */}
                                             <div className="glass-panel p-4">
                                                 <div className="flex justify-between items-center mb-2">
-                                                    <span className="font-semibold">Confidence progress</span>
+                                                    <span className="font-semibold">{t('prediction.confidence')}</span>
                                                     <span className="font-bold text-slate-300">{game.confidence}%</span>
                                                 </div>
                                                 <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
@@ -177,28 +186,28 @@ export default function DashboardPage() {
 
                                             {/* Available Lines Table (Mocked) */}
                                             <div className="glass-panel p-4">
-                                                <h3 className="font-semibold mb-3">Available Lines (odds ≥ 1.75)</h3>
+                                                <h3 className="font-semibold mb-3">{t('prediction.availableLines')}</h3>
                                                 <div className="space-y-2">
                                                     <div className="flex justify-between text-sm items-center">
                                                         <span className="text-success-500 font-bold w-1/4">OVER {game.main_line - 2}</span>
                                                         <span className="text-slate-600">|</span>
-                                                        <span className="text-slate-300 w-1/4 text-center">odds 1.75</span>
+                                                        <span className="text-slate-300 w-1/4 text-center">{t('prediction.odds')} 1.75</span>
                                                         <span className="text-slate-600">|</span>
-                                                        <span className="text-slate-300 w-1/4 text-right">margin +5.8</span>
+                                                        <span className="text-slate-300 w-1/4 text-right">{t('prediction.margin')} +5.8</span>
                                                     </div>
                                                     <div className="flex justify-between text-sm items-center">
                                                         <span className="text-success-500 font-bold w-1/4">OVER {game.main_line}</span>
                                                         <span className="text-slate-600">|</span>
-                                                        <span className="text-slate-300 w-1/4 text-center">odds 1.90</span>
+                                                        <span className="text-slate-300 w-1/4 text-center">{t('prediction.odds')} 1.90</span>
                                                         <span className="text-slate-600">|</span>
-                                                        <span className="text-slate-300 w-1/4 text-right">margin +3.8</span>
+                                                        <span className="text-slate-300 w-1/4 text-right">{t('prediction.margin')} +3.8</span>
                                                     </div>
                                                     <div className="flex justify-between text-sm items-center">
                                                         <span className="text-success-500 font-bold w-1/4">OVER {game.main_line + 2}</span>
                                                         <span className="text-slate-600">|</span>
-                                                        <span className="text-slate-300 w-1/4 text-center">odds 2.05</span>
+                                                        <span className="text-slate-300 w-1/4 text-center">{t('prediction.odds')} 2.05</span>
                                                         <span className="text-slate-600">|</span>
-                                                        <span className="text-slate-300 w-1/4 text-right">margin +1.8</span>
+                                                        <span className="text-slate-300 w-1/4 text-right">{t('prediction.margin')} +1.8</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -206,14 +215,14 @@ export default function DashboardPage() {
                                             {/* Arguments */}
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="bg-[#11231b] border border-success-500/30 rounded-lg p-4">
-                                                    <h3 className="font-semibold mb-3 text-white">Arguments For</h3>
+                                                    <h3 className="font-semibold mb-3 text-white">{t('prediction.argumentsFor')}</h3>
                                                     <ul className="space-y-2 text-sm text-slate-300">
                                                         <li className="flex gap-2 items-start"><CheckCircle2 size={16} className="text-success-500 shrink-0 mt-0.5" /> {homeAbbr} ORtg {game.factor_scores?.ppp?.home ? (game.factor_scores.ppp.home * 100).toFixed(1) : 114.2} (top-5 league)</li>
                                                         <li className="flex gap-2 items-start"><CheckCircle2 size={16} className="text-success-500 shrink-0 mt-0.5" /> Fast pace: {game.factor_scores?.match_pace || 101.3}</li>
                                                     </ul>
                                                 </div>
                                                 <div className="bg-[#2a1317] border border-danger-500/30 rounded-lg p-4">
-                                                    <h3 className="font-semibold mb-3 text-white">Arguments Against</h3>
+                                                    <h3 className="font-semibold mb-3 text-white">{t('prediction.argumentsAgainst')}</h3>
                                                     <ul className="space-y-2 text-sm text-slate-300">
                                                         <li className="flex gap-2 items-start"><XCircle size={16} className="text-danger-500 shrink-0 mt-0.5" /> High variance</li>
                                                         <li className="flex gap-2 items-start"><XCircle size={16} className="text-danger-500 shrink-0 mt-0.5" /> Potential rest day for stars</li>
@@ -223,7 +232,7 @@ export default function DashboardPage() {
 
                                             {/* Algorithm Breakdown */}
                                             <div className="glass-panel p-4">
-                                                <h3 className="font-semibold mb-3">Algorithm Breakdown</h3>
+                                                <h3 className="font-semibold mb-3">{t('prediction.algorithmBreakdown')}</h3>
                                                 <div className="space-y-1.5 text-sm text-slate-400">
                                                     <p>Step 1: Kt = {game.factor_scores?.injury_adjustment?.home_kt_sum !== undefined ? 1 - game.factor_scores.injury_adjustment.home_kt_sum : 1.0} (injury factor)</p>
                                                     <p>Step 2: PPP home = {game.factor_scores?.ppp?.home} | PPP away = {game.factor_scores?.ppp?.away}</p>
@@ -236,13 +245,13 @@ export default function DashboardPage() {
 
                                             {/* Risk Factors */}
                                             <div className="glass-panel p-4">
-                                                <h3 className="font-semibold mb-3 text-sm text-slate-400">Risk factors</h3>
+                                                <h3 className="font-semibold mb-3 text-sm text-slate-400">{t('risk.title')}</h3>
                                                 <div className="flex gap-2 flex-wrap">
                                                     <span className="px-3 py-1 bg-warning-500/10 border border-warning-500/30 text-warning-400 text-xs rounded-full">
-                                                        Close to line (diff={Math.abs(game.predicted_total - game.main_line).toFixed(1)})
+                                                        {t('risk.closeLine')} (diff={Math.abs(game.predicted_total - game.main_line).toFixed(1)})
                                                     </span>
                                                     <span className="px-3 py-1 bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded-full">
-                                                        Missing On/Off data
+                                                        {t('risk.missingOnOff')}
                                                     </span>
                                                 </div>
                                             </div>

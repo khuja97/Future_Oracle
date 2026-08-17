@@ -1,0 +1,58 @@
+{
+  "header": {
+    "title": "Future Oracle",
+    "accuracy": "Accuracy",
+    "lastSync": "Last sync"
+  },
+  "stats": {
+    "total": "Total Predictions",
+    "correct": "Correct",
+    "accuracy": "Accuracy"
+  },
+  "prediction": {
+    "over": "OVER",
+    "under": "UNDER",
+    "predictedTotal": "Predicted Total",
+    "mainLine": "Main Line",
+    "confidence": "Confidence progress",
+    "availableLines": "Available Lines (odds ≥ 1.75)",
+    "odds": "odds",
+    "margin": "margin",
+    "argumentsFor": "Arguments For",
+    "argumentsAgainst": "Arguments Against",
+    "algorithmBreakdown": "Algorithm Breakdown",
+    "step": "Step"
+  },
+  "risk": {
+    "title": "Risk factors",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "closeLine": "Close to line",
+    "injuryCorrection": "Large injury correction",
+    "smallSample": "Small sample size",
+    "highVariance": "High variance",
+    "missingOnOff": "Missing On/Off data"
+  },
+  "sources": {
+    "title": "Data Sources",
+    "updated": "updated",
+    "gamesCount": "Games in sample"
+  },
+  "auth": {
+    "login": "Sign In",
+    "register": "Sign Up",
+    "logout": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "googleButton": "Sign in with Google",
+    "paywallTitle": "Sign in to see all predictions",
+    "or": "or",
+    "loginToUnlock": "Login to Unlock"
+  },
+  "common": {
+    "loading": "Loading predictions...",
+    "minAgo": "min ago"
+  }
+}
