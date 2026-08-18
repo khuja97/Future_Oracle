@@ -122,8 +122,11 @@ export default function DashboardPage() {
     return (
         <div className="max-w-4xl mx-auto pb-20">
             {/* Header Area */}
-            <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-3">
+            <div className="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md pt-8 pb-4 mb-4 flex items-center justify-between -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-slate-800/50 sm:border-b-0 sm:rounded-b-2xl">
+                <div 
+                    className="flex items-center gap-3 cursor-pointer"
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                >
                     <Logo size={36} />
                     <h1 className="text-2xl font-bold">{t('header.title')}</h1>
                 </div>

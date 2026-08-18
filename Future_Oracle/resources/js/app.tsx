@@ -25,7 +25,7 @@ function App() {
                 <BrowserRouter>
                     <ScrollToTop />
                     <div className="min-h-screen">
-                        <main className="container mx-auto px-4 py-8">
+                        <main className="container mx-auto px-4 pb-8">
                             <Routes>
                                 <Route path="/" element={<DashboardPage />} />
                                 <Route path="/login" element={<LoginPage />} />
