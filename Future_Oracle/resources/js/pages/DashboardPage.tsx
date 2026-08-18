@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Lock, CheckCircle2, XCircle, Globe, LogOut, LogIn } from 'lucide-react';
+import { ChevronDown, ChevronUp, Lock, CheckCircle2, XCircle, Globe, LogOut, LogIn, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import Logo from '../components/Logo';
@@ -92,7 +92,14 @@ export default function DashboardPage() {
         return `${Math.floor(diffHours / 24)} ${t('common.daysAgo')}`;
     };
 
-    if (isLoading) return <div className="text-center mt-20 animate-pulse-slow">{t('common.loading')}</div>;
+    if (isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center mt-32">
+                <Loader2 className="w-10 h-10 text-blue-500 animate-spin mb-4" />
+                <div className="text-slate-400 font-medium">{t('common.loading')}</div>
+            </div>
+        );
+    }
 
     const toggleGame = (id: number, isLocked: boolean) => {
         if (isLocked) return;
@@ -181,10 +188,11 @@ export default function DashboardPage() {
                             <AnimatePresence>
                                 {isDateExpanded && (
                                     <motion.div
-                                        initial={{ height: 0, opacity: 0 }}
-                                        animate={{ height: "auto", opacity: 1 }}
-                                        exit={{ height: 0, opacity: 0 }}
-                                        className="overflow-hidden space-y-4"
+                                        initial={{ opacity: 0, y: -10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -10 }}
+                                        transition={{ duration: 0.15, ease: "easeOut" }}
+                                        className="space-y-4"
                                     >
                                         {dayGames.map((game: any) => {
                     const isExpanded = expandedGameId === game.id;
