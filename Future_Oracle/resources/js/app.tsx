@@ -40,6 +40,9 @@ function App() {
 
 const container = document.getElementById('root');
 if (container) {
-    const root = createRoot(container);
-    root.render(<App />);
+    // Prevent createRoot warning during HMR
+    if (!(window as any)._reactRoot) {
+        (window as any)._reactRoot = createRoot(container);
+    }
+    (window as any)._reactRoot.render(<App />);
 }

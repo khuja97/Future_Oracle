@@ -26,12 +26,11 @@ export default function ScrollToTop() {
     };
 
     return (
-        <AnimatePresence>
+        <>
             {isVisible && (
                 <motion.button
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 20 }}
                     onClick={scrollToTop}
                     className="fixed bottom-8 right-8 p-3 rounded-full bg-slate-700 hover:bg-slate-600 text-white shadow-lg shadow-black/50 z-50 border border-slate-600 transition-colors cursor-pointer flex items-center justify-center"
                     aria-label="Scroll to top"
@@ -39,6 +38,6 @@ export default function ScrollToTop() {
                     <ChevronUp size={24} />
                 </motion.button>
             )}
-        </AnimatePresence>
+        </>
     );
 }
