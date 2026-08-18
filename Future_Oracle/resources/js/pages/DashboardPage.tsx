@@ -3,14 +3,23 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Lock, CheckCircle2, XCircle, Globe } from 'lucide-react';
+import { ChevronDown, Lock, CheckCircle2, XCircle, Globe, LogOut, LogIn } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../contexts/AuthContext';
+
 export default function DashboardPage() {
     const { t, i18n } = useTranslation();
+    const { user, logout } = useAuth();
     const [expandedGameId, setExpandedGameId] = useState<number | null>(null);
+    const [showLogoutModal, setShowLogoutModal] = useState(false);
 
     const toggleLanguage = () => {
         i18n.changeLanguage(i18n.language.startsWith('ru') ? 'en' : 'ru');
+    };
+
+    const handleConfirmLogout = async () => {
+        await logout();
+        window.location.reload();
     };
 
     const { data, isLoading } = useQuery({
@@ -63,6 +72,18 @@ export default function DashboardPage() {
                     <h1 className="text-2xl font-bold">{t('header.title')}</h1>
                 </div>
                 <div className="flex items-center gap-4 text-sm">
+                    {user ? (
+                        <button onClick={() => setShowLogoutModal(true)} className="flex items-center gap-1 bg-red-900/40 hover:bg-red-900/60 px-3 py-1 rounded-full border border-red-900/50 transition-colors cursor-pointer text-red-400">
+                            <LogOut size={14} />
+                            <span className="font-bold hidden sm:inline">{t('auth.logout')}</span>
+                        </button>
+                    ) : (
+                        <Link to="/login" className="flex items-center gap-1 bg-blue-900/40 hover:bg-blue-900/60 px-3 py-1 rounded-full border border-blue-900/50 transition-colors cursor-pointer text-blue-400">
+                            <LogIn size={14} />
+                            <span className="font-bold hidden sm:inline">{t('auth.login')}</span>
+                        </Link>
+                    )}
+                    
                     <button onClick={toggleLanguage} className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-full border border-slate-700 transition-colors cursor-pointer">
                         <Globe size={14} className="text-slate-400" />
                         <span className="font-bold text-white uppercase">{i18n.language?.substring(0, 2) || 'EN'}</span>
@@ -282,6 +303,42 @@ export default function DashboardPage() {
                     );
                 })}
             </div>
+
+            {/* Logout Modal */}
+            <AnimatePresence>
+                {showLogoutModal && (
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.95, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.95, opacity: 0 }}
+                            className="bg-slate-800 border border-slate-700 rounded-2xl p-6 max-w-sm w-full shadow-2xl"
+                        >
+                            <h3 className="text-xl font-bold text-white mb-2">{t('auth.logoutConfirmTitle', 'Выход')}</h3>
+                            <p className="text-slate-400 mb-6">{t('auth.logoutConfirmText', 'Вы действительно хотите выйти из аккаунта?')}</p>
+                            <div className="flex justify-end gap-3">
+                                <button 
+                                    onClick={() => setShowLogoutModal(false)}
+                                    className="px-4 py-2 rounded-lg font-medium text-slate-300 hover:bg-slate-700 transition-colors"
+                                >
+                                    {t('common.cancel', 'Отмена')}
+                                </button>
+                                <button 
+                                    onClick={handleConfirmLogout}
+                                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+                                >
+                                    {t('auth.logout')}
+                                </button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
