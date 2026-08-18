@@ -63,10 +63,11 @@
     "loginToUnlock": "Login to Unlock"
   },
   "common": {
+    "today": "Today",
     "loading": "Loading...",
     "minAgo": "min ago",
     "justNow": "just now",
-    "hoursAgo": "hours ago",
-    "daysAgo": "days ago"
+    "hoursAgo": "h ago",
+    "daysAgo": "d ago"
   }
 }

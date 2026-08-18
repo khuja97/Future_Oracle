@@ -16,8 +16,9 @@ class DashboardService
             ->get();
 
         if ($isGuest) {
-            $predictions->each(function ($prediction, $index) {
-                if ($index >= 3) {
+            $globalIndex = 0;
+            $predictions->each(function ($prediction) use (&$globalIndex) {
+                if ($globalIndex >= 3) {
                     $prediction->predicted_total = null;
                     $prediction->direction = null;
                     $prediction->confidence = null;
@@ -28,9 +29,11 @@ class DashboardService
                     $prediction->arguments_against = null;
                     $prediction->risk_reasons = null;
                 }
-                $prediction->is_locked = ($index >= 3);
+                $prediction->is_locked = ($globalIndex >= 3);
+                $globalIndex++;
             });
         }
+        
         return $predictions;
     }
 

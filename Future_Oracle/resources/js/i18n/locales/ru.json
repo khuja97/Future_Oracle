@@ -63,6 +63,7 @@
     "loginToUnlock": "Авторизуйтесь"
   },
   "common": {
+    "today": "Сегодня",
     "loading": "Загрузка...",
     "minAgo": "мин назад",
     "justNow": "только что",

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Lock, CheckCircle2, XCircle, Globe, LogOut, LogIn } from 'lucide-react';
+import { ChevronDown, ChevronUp, Lock, CheckCircle2, XCircle, Globe, LogOut, LogIn } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import Logo from '../components/Logo';
@@ -31,7 +31,55 @@ export default function DashboardPage() {
         }
     });
 
-    const games = data?.data || [];
+    const [expandedDates, setExpandedDates] = useState<string[]>([]);
+
+    const { groupedGames, dates } = React.useMemo(() => {
+        const rawGames = data?.data || [];
+        const grouped: Record<string, any[]> = {};
+        
+        rawGames.forEach((game: any) => {
+            if (!game.game?.scheduled_at) return;
+            const dateObj = new Date(game.game.scheduled_at);
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            
+            if (!grouped[dateStr]) grouped[dateStr] = [];
+            grouped[dateStr].push(game);
+        });
+
+        return {
+            groupedGames: grouped,
+            dates: Object.keys(grouped).sort()
+        };
+    }, [data?.data]);
+
+    React.useEffect(() => {
+        if (dates.length > 0 && expandedDates.length === 0) {
+            setExpandedDates([dates[0]]);
+        }
+    }, [dates]);
+
+    const toggleDate = (dateStr: string) => {
+        setExpandedDates(prev => 
+            prev.includes(dateStr) ? prev.filter(d => d !== dateStr) : [...prev, dateStr]
+        );
+    };
+
+    const formatDate = (dateStr: string) => {
+        const [year, month, day] = dateStr.split('-');
+        const dateObj = new Date(Number(year), Number(month) - 1, Number(day));
+        const today = new Date();
+        if (dateObj.toDateString() === today.toDateString()) {
+            return t('common.today', 'Сегодня');
+        }
+        return dateObj.toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : 'en-US', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+    };
     const meta = data?.meta || { total_evaluated: 0, correct: 0, accuracy: 0, last_sync: null, total_upcoming: 0 };
 
     const getRelativeTime = (dateString: string | null) => {
@@ -113,8 +161,32 @@ export default function DashboardPage() {
             </div>
 
             {/* Game List */}
-            <div className="space-y-4">
-                {games?.map((game: any) => {
+            <div className="space-y-6">
+                {dates.map((dateStr) => {
+                    const isDateExpanded = expandedDates.includes(dateStr);
+                    const dayGames = groupedGames[dateStr];
+
+                    return (
+                        <div key={dateStr} className="mb-2">
+                            {/* Date Header */}
+                            <button 
+                                onClick={() => toggleDate(dateStr)}
+                                className="w-full flex items-center justify-between p-4 bg-slate-800/80 border border-slate-700 rounded-xl mb-4 hover:bg-slate-700/80 transition-colors"
+                            >
+                                <h2 className="text-xl font-bold text-white">{formatDate(dateStr)}</h2>
+                                {isDateExpanded ? <ChevronUp className="text-slate-400" /> : <ChevronDown className="text-slate-400" />}
+                            </button>
+                            
+                            {/* Date Games */}
+                            <AnimatePresence>
+                                {isDateExpanded && (
+                                    <motion.div
+                                        initial={{ height: 0, opacity: 0 }}
+                                        animate={{ height: "auto", opacity: 1 }}
+                                        exit={{ height: 0, opacity: 0 }}
+                                        className="overflow-hidden space-y-4"
+                                    >
+                                        {dayGames.map((game: any) => {
                     const isExpanded = expandedGameId === game.id;
                     const homeAbbr = game.game.home_team?.abbreviation || 'UNK';
                     const awayAbbr = game.game.away_team?.abbreviation || 'UNK';
@@ -297,6 +369,12 @@ export default function DashboardPage() {
                                             </div>
 
                                         </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
+                                        );
+                                        })}
                                     </motion.div>
                                 )}
                             </AnimatePresence>
