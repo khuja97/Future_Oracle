@@ -3,7 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Future Oracle</title>
+    <title>{{ $seo['title'] ?? 'Future Oracle' }}</title>
+    <meta name="description" content="{{ $seo['description'] ?? 'Future Oracle - AI NBA Predictions' }}">
+    <meta property="og:title" content="{{ $seo['title'] ?? 'Future Oracle' }}">
+    <meta property="og:description" content="{{ $seo['description'] ?? 'Future Oracle - AI NBA Predictions' }}">
+    <meta property="og:type" content="website">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">

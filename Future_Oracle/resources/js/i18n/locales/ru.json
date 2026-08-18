@@ -69,5 +69,10 @@
     "justNow": "только что",
     "hoursAgo": "ч назад",
     "daysAgo": "дн назад"
+  },
+  "seo": {
+    "homeTitle": "Future Oracle - ИИ Прогнозы на НБА",
+    "homeDesc": "Предиктивная аналитика матчей НБА на базе машинного обучения. Точные прогнозы на тотал.",
+    "matchPrediction": "Прогноз {{home}} против {{away}} | Future Oracle"
   }
 }

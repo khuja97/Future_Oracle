@@ -69,5 +69,10 @@
     "justNow": "just now",
     "hoursAgo": "h ago",
     "daysAgo": "d ago"
+  },
+  "seo": {
+    "homeTitle": "Future Oracle - AI NBA Predictions",
+    "homeDesc": "Predictive analytics for NBA games using machine learning. Get accurate totals and odds analysis.",
+    "matchPrediction": "{{home}} vs {{away}} Prediction | Future Oracle"
   }
 }

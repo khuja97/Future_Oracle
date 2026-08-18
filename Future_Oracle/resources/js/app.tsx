@@ -5,7 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './contexts/AuthContext';
 import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
+import { useTranslation } from 'react-i18next';
 import './i18n/config';
+
+import { HelmetProvider } from 'react-helmet-async';
 
 import ScrollToTop from './components/ScrollToTop';
 
@@ -18,23 +21,37 @@ const queryClient = new QueryClient({
     defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
 
+function LanguageSync() {
+    const { i18n } = useTranslation();
+    
+    React.useEffect(() => {
+        document.documentElement.lang = i18n.language.substring(0, 2);
+    }, [i18n.language]);
+    
+    return null;
+}
+
 function App() {
     return (
-        <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-                <BrowserRouter>
-                    <ScrollToTop />
-                    <div className="min-h-screen">
-                        <main className="container mx-auto px-4 pb-8">
-                            <Routes>
-                                <Route path="/" element={<DashboardPage />} />
-                                <Route path="/login" element={<LoginPage />} />
-                            </Routes>
-                        </main>
-                    </div>
-                </BrowserRouter>
-            </AuthProvider>
-        </QueryClientProvider>
+        <HelmetProvider>
+            <QueryClientProvider client={queryClient}>
+                <AuthProvider>
+                    <LanguageSync />
+                    <BrowserRouter>
+                        <ScrollToTop />
+                        <div className="min-h-screen">
+                            <main className="container mx-auto px-4 pb-8">
+                                <Routes>
+                                    <Route path="/" element={<DashboardPage />} />
+                                    <Route path="/match/:matchId" element={<DashboardPage />} />
+                                    <Route path="/login" element={<LoginPage />} />
+                                </Routes>
+                            </main>
+                        </div>
+                    </BrowserRouter>
+                </AuthProvider>
+            </QueryClientProvider>
+        </HelmetProvider>
     );
 }
 

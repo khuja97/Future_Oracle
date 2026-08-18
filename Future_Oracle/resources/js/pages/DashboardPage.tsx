@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import SEO from '../components/SEO';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, Lock, CheckCircle2, XCircle, Globe, LogOut, LogIn, Loader2 } from 'lucide-react';
@@ -13,6 +14,8 @@ export default function DashboardPage() {
     const { user, logout } = useAuth();
     const [expandedGameId, setExpandedGameId] = useState<number | null>(null);
     const [showLogoutModal, setShowLogoutModal] = useState(false);
+    const { matchId } = useParams();
+    const navigate = useNavigate();
 
     const toggleLanguage = () => {
         i18n.changeLanguage(i18n.language.startsWith('ru') ? 'en' : 'ru');
@@ -56,10 +59,29 @@ export default function DashboardPage() {
     }, [data?.data]);
 
     React.useEffect(() => {
-        if (dates.length > 0 && expandedDates.length === 0) {
+        if (!data?.data) return;
+        
+        if (matchId) {
+            const mId = Number(matchId);
+            const gameData = data.data.find((g: any) => g.id === mId);
+            if (gameData && !gameData.is_locked) {
+                setExpandedGameId(mId);
+                if (gameData.game?.scheduled_at) {
+                    const dateObj = new Date(gameData.game.scheduled_at);
+                    const year = dateObj.getFullYear();
+                    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                    const day = String(dateObj.getDate()).padStart(2, '0');
+                    const dateStr = `${year}-${month}-${day}`;
+                    setExpandedDates(prev => prev.includes(dateStr) ? prev : [...prev, dateStr]);
+                }
+                setTimeout(() => {
+                    document.getElementById(`game-${mId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 150);
+            }
+        } else if (dates.length > 0 && expandedDates.length === 0) {
             setExpandedDates([dates[0]]);
         }
-    }, [dates]);
+    }, [matchId, data?.data, dates]);
 
     const toggleDate = (dateStr: string) => {
         setExpandedDates(prev => 
@@ -103,7 +125,13 @@ export default function DashboardPage() {
 
     const toggleGame = (id: number, isLocked: boolean) => {
         if (isLocked) return;
-        setExpandedGameId(expandedGameId === id ? null : id);
+        if (expandedGameId === id) {
+            setExpandedGameId(null);
+            navigate('/', { replace: true });
+        } else {
+            setExpandedGameId(id);
+            navigate(`/match/${id}`, { replace: true });
+        }
     };
 
     const getTeamLogoUrl = (abbr: string) => {
@@ -119,8 +147,20 @@ export default function DashboardPage() {
         return `https://a.espncdn.com/i/teamlogos/nba/500/${safeAbbr}.png`;
     };
 
+    let pageTitle = t('seo.homeTitle', "Future Oracle");
+    if (matchId && data?.data) {
+        const mId = Number(matchId);
+        const gameData = data.data.find((g: any) => g.id === mId);
+        if (gameData && gameData.game) {
+            const homeAbbr = gameData.game.home_team?.abbreviation || 'Home';
+            const awayAbbr = gameData.game.away_team?.abbreviation || 'Away';
+            pageTitle = t('seo.matchPrediction', "{{home}} vs {{away}} Prediction | Future Oracle", { home: homeAbbr, away: awayAbbr });
+        }
+    }
+
     return (
         <div className="max-w-4xl mx-auto pb-20">
+            <SEO title={pageTitle} />
             {/* Header Area */}
             <div className="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md pt-8 pb-4 mb-4 flex items-center justify-between -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-slate-800/50 sm:border-b-0 sm:rounded-b-2xl">
                 <div 
@@ -208,7 +248,7 @@ export default function DashboardPage() {
                     const pillColor = isOver ? 'bg-success-500 text-white' : 'bg-danger-500 text-white';
 
                     return (
-                        <div key={game.id} className={`glass-card overflow-hidden transition-all duration-300 ${isExpanded ? 'border-slate-500' : 'hover-glow'}`}>
+                        <div id={`game-${game.id}`} key={game.id} className={`glass-card overflow-hidden transition-all duration-300 ${isExpanded ? 'border-slate-500' : 'hover-glow'}`}>
                             {/* Collapsed Header */}
                             <div
                                 className={`p-4 flex items-center justify-between cursor-pointer ${isLocked ? 'cursor-default' : ''}`}
