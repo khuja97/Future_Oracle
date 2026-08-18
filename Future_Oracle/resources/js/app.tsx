@@ -7,6 +7,8 @@ import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
 import './i18n/config';
 
+import ScrollToTop from './components/ScrollToTop';
+
 // Настройка Axios по умолчанию для работы Sanctum
 import axios from 'axios';
 axios.defaults.withCredentials = true;
@@ -21,6 +23,7 @@ function App() {
         <QueryClientProvider client={queryClient}>
             <AuthProvider>
                 <BrowserRouter>
+                    <ScrollToTop />
                     <div className="min-h-screen">
                         <main className="container mx-auto px-4 py-8">
                             <Routes>

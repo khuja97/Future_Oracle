@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Lock, CheckCircle2, XCircle, Globe, LogOut, LogIn } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
+import Logo from '../components/Logo';
 
 export default function DashboardPage() {
     const { t, i18n } = useTranslation();
@@ -68,7 +69,7 @@ export default function DashboardPage() {
             {/* Header Area */}
             <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-3">
-                    <div className="text-3xl">🔮</div>
+                    <Logo size={36} />
                     <h1 className="text-2xl font-bold">{t('header.title')}</h1>
                 </div>
                 <div className="flex items-center gap-4 text-sm">

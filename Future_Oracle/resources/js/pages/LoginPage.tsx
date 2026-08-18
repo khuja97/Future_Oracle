@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Mail, Lock, User, LogIn, UserPlus, X } from 'lucide-react';
+import Logo from '../components/Logo';
 
 export default function LoginPage() {
     const [isLoginMode, setIsLoginMode] = useState(true);
@@ -72,7 +73,7 @@ export default function LoginPage() {
                 
                 <div className="relative z-10">
                     <div className="text-center mb-8">
-                        <div className="text-4xl mb-2">🔮</div>
+                        <Logo size={48} className="mb-2" />
                         <h2 className="text-2xl font-bold text-white mb-1">
                             {isLoginMode ? 'С возвращением!' : 'Создать аккаунт'}
                         </h2>
