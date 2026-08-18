@@ -21,6 +21,17 @@
     "argumentsFor": "Arguments For",
     "argumentsAgainst": "Arguments Against",
     "algorithmBreakdown": "Algorithm Breakdown",
+    "args": {
+      "highPace": "Fast match pace",
+      "highPaceRisk": "Fast match pace might risk the Under",
+      "lowPace": "Slow match pace",
+      "lowPaceRisk": "Slow match pace might risk the Over",
+      "strongOffense": "Strong offensive ratings",
+      "strongOffenseRisk": "Strong offensive ratings might risk the Under",
+      "injuries": "Key injuries impact ratings",
+      "highVariance": "High statistical variance (unpredictable)",
+      "noArguments": "No strong arguments"
+    },
     "step": "Step"
   },
   "risk": {
@@ -52,7 +63,10 @@
     "loginToUnlock": "Login to Unlock"
   },
   "common": {
-    "loading": "Loading predictions...",
-    "minAgo": "min ago"
+    "loading": "Loading...",
+    "minAgo": "min ago",
+    "justNow": "just now",
+    "hoursAgo": "hours ago",
+    "daysAgo": "days ago"
   }
 }

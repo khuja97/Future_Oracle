@@ -75,13 +75,44 @@ class PredictionEngine
             $awayAdjusted['kt_sum']
         );
 
+        $isOver = $finalTotal > $mainLine;
+        $argsFor = [];
+        $argsAgainst = [];
+
+        // Темп игры
+        if ($matchPace > self::LEAGUE_PACE + 2) {
+            if ($isOver) $argsFor[] = 'prediction.args.highPace';
+            else $argsAgainst[] = 'prediction.args.highPaceRisk';
+        } elseif ($matchPace < self::LEAGUE_PACE - 2) {
+            if (!$isOver) $argsFor[] = 'prediction.args.lowPace';
+            else $argsAgainst[] = 'prediction.args.lowPaceRisk';
+        }
+
+        // Атака и Защита
+        if ($homePPP > 1.13 || $awayPPP > 1.13) {
+            if ($isOver) $argsFor[] = 'prediction.args.strongOffense';
+            else $argsAgainst[] = 'prediction.args.strongOffenseRisk';
+        }
+
+        // Травмы
+        if ($homeAdjusted['kt_sum'] > 1.0 || $awayAdjusted['kt_sum'] > 1.0) {
+            $argsAgainst[] = 'prediction.args.injuries';
+        }
+
+        // Нестабильность
+        if ($homeStat->stddev_total > 15 || $awayStat->stddev_total > 15) {
+            $argsAgainst[] = 'prediction.args.highVariance';
+        }
+
         return [
             'predicted_total' => $finalTotal,
-            'direction' => $finalTotal > $mainLine ? 'over' : 'under',
+            'direction' => $isOver ? 'over' : 'under',
             'confidence' => round($confidence, 2),
             'risk_level' => $riskData['level'],
             'risk_score' => $riskData['score'],
             'risk_reasons' => $riskData['reasons'],
+            'arguments_for' => $argsFor,
+            'arguments_against' => $argsAgainst,
             'factor_scores' => $factorScores,
         ];
     }
@@ -139,43 +170,25 @@ class PredictionEngine
         float $awayKt
     ): array {
         $score = 0;
-        $reasons = [];
 
-        // 1. Упрощенный режим (Graceful Degradation fallback)
-        if ($homeStat->pace == 100.0 && $awayStat->pace == 100.0 && $homeKt == 0 && $awayKt == 0) {
-            $score += 15;
-            $reasons[] = 'Simplified Mode (Missing advanced stats)';
+        if ($margin < 3.0) {
+            $score += 30;
         }
 
-        // 2. Близость к линии (чем ближе наш прогноз к линии БК, тем опаснее ставить)
-        if ($margin < 2.0) {
-            $score += 30; // Очень рискованно, разница минимальна
-            $reasons[] = 'Margin < 2.0 (Too close to the line)';
-        } elseif ($margin < 4.0) {
-            $score += 15;
-            $reasons[] = 'Margin < 4.0 (Moderate value)';
-        }
-
-        // 3. Травмы
-        if ($homeKt > 2.0 || $awayKt > 2.0) {
+        if (($homeKt + $awayKt) > 1.0) {
             $score += 25;
-            $reasons[] = 'High injury impact (Key players missing)';
-        } elseif ($homeKt > 0 || $awayKt > 0) {
-            $score += 10;
-            $reasons[] = 'Minor injury impact';
         }
 
-        // 4. Дисперсия (стабильность команд)
-        if ($homeStat->stddev_total > 15 || $awayStat->stddev_total > 15) {
+        if ($homeStat->games_played < 15 || $awayStat->games_played < 15) {
             $score += 20;
-            $reasons[] = 'High variance (Teams are unpredictable)';
         }
 
-        // 5. Усталость (B2B - Back-to-Back)
-        // В реальном приложении мы бы проверяли расписание. Допустим, мы передаем это снаружи.
-        // Пока оставим задел на будущее.
+        if ($homeStat->stddev_total > 15 || $awayStat->stddev_total > 15) {
+            $score += 15;
+        }
 
-        // Градация уровня риска
+        // Отсутствие On/Off данных можно проверять снаружи, пока оставляем так.
+
         $level = 'low';
         if ($score >= 46) {
             $level = 'high';
@@ -184,9 +197,9 @@ class PredictionEngine
         }
 
         return [
-            'score' => min(100, $score), // Максимум 100
+            'score' => min(100, $score),
             'level' => $level,
-            'reasons' => $reasons,
+            'reasons' => [], 
         ];
     }
 }

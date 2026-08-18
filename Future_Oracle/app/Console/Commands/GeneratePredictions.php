@@ -55,6 +55,9 @@ class GeneratePredictions extends Command
                     'risk_score' => $predictionData['risk_score'],
                     'risk_level' => strtolower($predictionData['risk_level']),
                     'factor_scores' => $predictionData['factor_scores'],
+                    'risk_reasons' => $predictionData['risk_reasons'],
+                    'arguments_for' => $predictionData['arguments_for'],
+                    'arguments_against' => $predictionData['arguments_against'],
                     'was_correct' => null // Пока игра не завершена
                 ]
             );

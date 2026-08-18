@@ -121,11 +121,7 @@
 │  │ Шаг 4: PPP home=1.106 │ away=1.098           │ │
 │  │ Шаг 5: IT home=112.7 │ away=111.9            │ │
 │  │ Шаг 6: Total=224.6, Form adj=-0.3 → 224.3    │ │
-│  └──────────────────────────────────────────────┘ │
-│                                                   │
-│  ┌─ Факторы риска ──────────────────────────────┐ │
-│  │ [🟡 Близко к линии (diff=3.8)]               │ │
-│  │ [⚪ Нет On/Off для 2 игроков]                │ │
+│  │ Шаг 6: Total=224.6, Form adj=-0.3 → 224.3    │ │
 │  └──────────────────────────────────────────────┘ │
 │                                                   │
 │  ┌─ Источники данных ───────────────────────────┐ │
@@ -158,7 +154,6 @@ src/
 │   │   ├── AvailableLines.jsx      # Таблица линий кф ≥ 1.75
 │   │   ├── ArgumentsPanel.jsx      # За / Против (2 колонки)
 │   │   ├── AlgorithmBreakdown.jsx  # 6 шагов с числами
-│   │   ├── RiskFactors.jsx         # Цветные теги рисков
 │   │   └── DataSources.jsx         # Источники данных
 │   ├── LanguageSwitcher.jsx        # RU/EN toggle
 │   ├── UserMenu.jsx                # Аватар + dropdown (logout)
@@ -212,11 +207,6 @@ src/
 | `risk.low` | Низкий | Low |
 | `risk.medium` | Средний | Medium |
 | `risk.high` | Высокий | High |
-| `risk.closeLine` | Близко к линии | Close to line |
-| `risk.injuryCorrection` | Большая коррекция на травмы | Large injury correction |
-| `risk.smallSample` | Малая выборка | Small sample size |
-| `risk.highVariance` | Высокая дисперсия | High variance |
-| `risk.missingOnOff` | Нет On/Off данных | Missing On/Off data |
 | `sources.title` | Источники данных | Data Sources |
 | `sources.updated` | обновлено | updated |
 | `sources.gamesCount` | Матчей в выборке | Games in sample |
