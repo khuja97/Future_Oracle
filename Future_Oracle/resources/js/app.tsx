@@ -8,7 +8,7 @@ import LoginPage from './pages/LoginPage';
 import { useTranslation } from 'react-i18next';
 import './i18n/config';
 
-import { HelmetProvider } from 'react-helmet-async';
+
 
 import ScrollToTop from './components/ScrollToTop';
 
@@ -33,25 +33,23 @@ function LanguageSync() {
 
 function App() {
     return (
-        <HelmetProvider>
-            <QueryClientProvider client={queryClient}>
-                <AuthProvider>
-                    <LanguageSync />
-                    <BrowserRouter>
-                        <ScrollToTop />
-                        <div className="min-h-screen">
-                            <main className="container mx-auto px-4 pb-8">
-                                <Routes>
-                                    <Route path="/" element={<DashboardPage />} />
-                                    <Route path="/match/:matchId" element={<DashboardPage />} />
-                                    <Route path="/login" element={<LoginPage />} />
-                                </Routes>
-                            </main>
-                        </div>
-                    </BrowserRouter>
-                </AuthProvider>
-            </QueryClientProvider>
-        </HelmetProvider>
+        <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+                <LanguageSync />
+                <BrowserRouter>
+                    <ScrollToTop />
+                    <div className="min-h-screen">
+                        <main className="container mx-auto px-4 pb-8">
+                            <Routes>
+                                <Route path="/" element={<DashboardPage />} />
+                                <Route path="/match/:matchId" element={<DashboardPage />} />
+                                <Route path="/login" element={<LoginPage />} />
+                            </Routes>
+                        </main>
+                    </div>
+                </BrowserRouter>
+            </AuthProvider>
+        </QueryClientProvider>
     );
 }
 
